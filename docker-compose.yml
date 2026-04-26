@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./paysim_fraud.db:/app/paysim_fraud.db # Persist the SQLite database
+      - ./models:/app/models # Mount models directory
+      - ./src:/app/src # Mount src directory
+      - ./api:/app/api # Mount api directory
+    environment:
+      - API_URL=http://api:8000 # For inter-service communication
+      - WEBSOCKET_URL=ws://api:8000/ws/alerts
+    depends_on:
+      - db # Depends on the database service (if using a separate DB container)
+    restart: unless-stopped # Always restart unless explicitly stopped
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data # Mount data directory
+      - ./models:/app/models # Mount models directory (if needed for feature engineering in Streamlit)
+      - ./src:/app/src # Mount src directory
+      - ./dashboard:/app/dashboard # Mount dashboard directory
+    environment:
+      - API_URL=http://api:8000 # Point Streamlit to the FastAPI service
+      - WEBSOCKET_URL=ws://api:8000/ws/alerts
+    depends_on:
+      - api # Streamlit depends on the API being up
+    restart: unless-stopped # Always restart unless explicitly stopped
+
+  db:
+    image: alpine/git # A placeholder for now, as SQLite is file-based.
+                       # If we were using PostgreSQL or MySQL, this would be their official image.
+                       # For SQLite, the database file will be created and persisted via the 'api' service volume.
+    volumes:
+      - ./paysim_fraud.db:/app/paysim_fraud.db # Ensure the volume exists, even if the image is a placeholder
+    command: ["tail", "-f", "/dev/null"] # Keep the container running

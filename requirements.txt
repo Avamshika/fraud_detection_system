@@ -1,0 +1,26 @@
+# Core ML
+pandas
+numpy
+scikit-learn
+xgboost
+imbalanced-learn
+
+# MLOps
+mlflow
+
+# API
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+alembic
+
+# Dashboard
+streamlit
+plotly
+websocket-client
+
+# Utils
+joblib
+loguru
+pytest
