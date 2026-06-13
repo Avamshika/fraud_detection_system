@@ -153,7 +153,7 @@ if "🏠 Live Prediction" in page:
         else:
             with st.spinner("Analyzing transaction..."):
                 # Call API
-                response = requests.post(f"{API_URL}/predict", json={
+                response = requests.post(f"{"https://your-api-name.onrender.com"}/predict", json={
                     "sender_mobile": sender,
                     "receiver_mobile": receiver,
                     "amount": amount,
